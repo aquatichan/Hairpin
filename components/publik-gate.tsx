@@ -13,24 +13,51 @@ import { HairpinLoader } from "./ui/hairpin-loader";
 /**
  * The second half of sign-in. After Google sign-in, the server has already
  * made this person's publik profile (an install tied to their Google
- * account). The first time, this sends them straight to publik to link it,
- * with no extra click; publik's "Back to Hairpin" returns them here. If they
- * come back without finishing, they get the Sign in with publik button.
+ * account). The first time, this opens publik's sign-in right away, with no
+ * extra click, in a frame over this page (https://publikhq.com/embed.js): no
+ * tab and no window opens. If they close it without finishing, they get the
+ * Sign in with publik button. Without the frame, publik's page opens in this
+ * tab and its "Back to Hairpin" returns them here.
  * Nothing in the app shows until publik says they are signed in.
  */
 
 type Status =
   | { state: "checking" }
   | { state: "claimed"; hasPlan: boolean; topUpUrl: string | null }
-  | { state: "sign_in"; claimUrl: string }
+  | { state: "sign_in"; claimUrl: string; embedUrl?: string | null }
   | { state: "unreachable"; message: string }
   | { state: "not_connected"; message: string }
   | { state: "signed_out" };
 
 const UNREACHABLE = "publik is not reachable. Check your connection.";
-const POLL_MS = 3_000;
-const POLL_LIMIT_MS = 10 * 60_000;
 const REDIRECTED = "hairpin.publik-redirected";
+
+type PublikEmbed = { signIn(options: { embedUrl: string }): Promise<{ signedIn: boolean }> };
+let embedScript: Promise<PublikEmbed | null> | null = null;
+/** publik's embed.js: Publik.signIn({ embedUrl }) shows the sign-in in a frame over this page. */
+function loadPublikEmbed(): Promise<PublikEmbed | null> {
+  const current = () => (window as unknown as { Publik?: PublikEmbed }).Publik ?? null;
+  embedScript ??= new Promise((resolve) => {
+    if (current()?.signIn) return resolve(current());
+    const script = document.createElement("script");
+    script.src = "https://publikhq.com/embed.js";
+    script.async = true;
+    script.onload = script.onerror = () => resolve(current()?.signIn ? current() : null);
+    document.head.append(script);
+  });
+  return embedScript;
+}
+
+/** publik's sign-in in the frame, then this person's status again (null: publik's page opened in this tab instead). */
+async function runSignIn(s: { claimUrl: string; embedUrl?: string | null }): Promise<Status | null> {
+  const publik = s.embedUrl ? await loadPublikEmbed() : null;
+  const result = publik && s.embedUrl ? await publik.signIn({ embedUrl: s.embedUrl }).catch(() => null) : null;
+  if (!result) {
+    window.location.assign(withReturn(s.claimUrl));
+    return null;
+  }
+  return fetchStatus();
+}
 
 async function fetchStatus(): Promise<Status> {
   try {
@@ -136,11 +163,16 @@ export function PublikGate({ children }: { children: React.ReactNode }) {
   const choice = useAiChoice();
   const free = useFreeStatus();
   const [status, setStatus] = useState<Status>({ state: "checking" });
-  const [waitingUntil, setWaitingUntil] = useState<number | null>(null);
-  const [timedOut, setTimedOut] = useState(false);
+  const [notYet, setNotYet] = useState(false);
   const [ownKey, setOwnKey] = useState(false);
 
   const refresh = useCallback(() => fetchStatus().then(setStatus), []);
+
+  const afterSignIn = useCallback((next: Status | null) => {
+    if (!next) return;
+    setNotYet(next.state === "sign_in");
+    setStatus(next);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -150,30 +182,15 @@ export function PublikGate({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // First time this tab meets the publik step: go straight to publik instead of showing a button.
+  // First time this tab meets the publik step: open publik's sign-in right away instead of showing a button.
   const redirecting = status.state === "sign_in" && !session("get");
   useEffect(() => {
     if (status.state === "sign_in" && !session("get")) {
       session("set");
-      window.location.assign(withReturn(status.claimUrl));
+      void runSignIn(status).then(afterSignIn);
     }
     if (status.state === "claimed") session("clear");
-  }, [status]);
-
-  // After "Sign in with publik" (opened in a new tab), check every 3 seconds for at most 10 minutes.
-  useEffect(() => {
-    if (waitingUntil === null || status.state !== "sign_in") return;
-    const timer = setInterval(() => {
-      if (Date.now() > waitingUntil) {
-        clearInterval(timer);
-        setWaitingUntil(null);
-        setTimedOut(true);
-        return;
-      }
-      refresh();
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [waitingUntil, status.state, refresh]);
+  }, [status, afterSignIn]);
 
   // Coming back from publik's tab (signed in, or after getting a plan): check again.
   useEffect(() => {
@@ -189,7 +206,7 @@ export function PublikGate({ children }: { children: React.ReactNode }) {
   if (status.state === "signed_out") return <>{children}</>; // the app shell sends them back to Google sign-in
 
   if (status.state === "checking" || redirecting || choice === undefined) {
-    return <HairpinLoader variant="screen" label={redirecting ? "Taking you to publik" : "Signing you in"} />;
+    return <HairpinLoader variant="screen" label={redirecting ? "Opening publik" : "Signing you in"} />;
   }
 
   if (status.state === "unreachable" || status.state === "not_connected") {
@@ -212,22 +229,20 @@ export function PublikGate({ children }: { children: React.ReactNode }) {
     return (
       <Screen title="Sign in with publik">
         <p className="text-body text-stone">
-          Hairpin uses your publik account for its AI. We set one up for your Google account; sign in on the publik page to finish, and this page continues on its own.
+          Hairpin uses your publik account for its AI. We set one up for your Google account; click Sign in with publik and sign in here. No new tab opens.
         </p>
         <a
           href={withReturn(status.claimUrl)}
-          target="_blank"
-          rel="noopener"
           className={buttonClass("primary")}
-          onClick={() => {
-            setTimedOut(false);
-            setWaitingUntil(Date.now() + POLL_LIMIT_MS);
+          onClick={(e) => {
+            e.preventDefault();
+            setNotYet(false);
+            void runSignIn(status).then(afterSignIn);
           }}
         >
           Sign in with publik
         </a>
-        {waitingUntil !== null && <Notice>Waiting for you to sign in on the publik page.</Notice>}
-        {timedOut && <Notice>No sign-in after 10 minutes. Click Sign in with publik to try again.</Notice>}
+        {notYet && <Notice>You are not signed in yet. Click Sign in with publik to try again.</Notice>}
       </Screen>
     );
   }
