@@ -11,7 +11,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 
 export const APP_SLUG = "hairpin";
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.3.0";
 /** false: the app calls no model. It still signs people in and counts them. */
 export const USES_AI = true;
 const ORIGIN = process.env.PUBLIK_ORIGIN || "https://publikhq.com"; // PUBLIK_ORIGIN: tests only

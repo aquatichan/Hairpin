@@ -69,7 +69,7 @@ const SIZES = [[320, 568], [390, 844], [1024, 700], [1440, 900]];
   await page.getByRole("heading", { name: "Report a Bug" }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Report a Bug" }).count(), 0, "no bug button on the report page");
   const also = await page.locator("[data-also-sent]").filter({ hasText: "Hairpin" }).innerText();
-  assert.match(also, /^Hairpin 0\.1\.0 on .+, 390x844\nPages: Try$/);
+  assert.match(also, /^Hairpin 0\.3\.0 on .+, 390x844\nPages: Try$/);
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Use this photo" }).waitFor();
 

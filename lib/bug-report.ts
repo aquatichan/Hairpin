@@ -7,7 +7,7 @@
  */
 export const APP_SLUG = "hairpin";
 /** Same as APP_VERSION in lib/publik.server.ts, which is server-only (tests/bug-report.test.mjs compares them). */
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.3.0";
 export const REPORT_LABEL = "Report a Bug";
 export const REPORT_URL = "https://publikhq.com/api/report";
 
