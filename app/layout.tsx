@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
+import { BugTrail } from "@/components/bug-trail";
 import { MotionLayer } from "@/components/fx/motion-layer";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Browser extensions such as Grammarly add attributes to <body> before React loads; ignore only that. */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <MotionLayer />
+        <BugTrail />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

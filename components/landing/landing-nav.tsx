@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BugButton } from "../bug-button";
 import { CloseIcon, HairpinMark, MenuIcon } from "./icons";
 import { StartButton } from "./start-button";
 
@@ -64,6 +65,7 @@ export function LandingNav() {
           ))}
         </nav>
         <StartButton variant="outline" className="hp-nav__cta" />
+        <BugButton bar className="hp-nav__bug" />
         <button
           ref={toggle}
           type="button"

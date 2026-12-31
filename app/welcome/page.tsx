@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { LOOKS, TRANSFORMS } from "@/components/landing/assets";
+import { BugButton } from "@/components/bug-button";
 import { Bloom } from "@/components/fx/bloom";
 import { Dither } from "@/components/fx/dither";
 import { Grainient } from "@/components/fx/grainient";
@@ -209,15 +210,18 @@ function Welcome() {
 
       <header className="relative flex items-center justify-between px-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:px-12 lg:pt-10">
         <Logo />
-        {!last && (
-          <button
-            type="button"
-            onClick={() => finish(false)}
-            className="rounded-full px-3 py-2 text-body text-stone transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-champagne-light"
-          >
-            Skip
-          </button>
-        )}
+        <div className="flex items-center gap-1">
+          {!last && (
+            <button
+              type="button"
+              onClick={() => finish(false)}
+              className="rounded-full px-3 py-2 text-body text-stone transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-champagne-light"
+            >
+              Skip
+            </button>
+          )}
+          <BugButton />
+        </div>
       </header>
 
       <div className="relative mx-auto grid w-full max-w-6xl flex-1 grid-rows-[auto_1fr] gap-8 px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:grid-cols-2 lg:grid-rows-1 lg:items-center lg:gap-16 lg:px-12 lg:pb-12">

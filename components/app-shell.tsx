@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "./auth-provider";
+import { BugButton } from "./bug-button";
 import { Bloom } from "./fx/bloom";
 import { Grainient } from "./fx/grainient";
 import { LegacyDataPrompt } from "./legacy-data-prompt";
@@ -64,10 +65,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Phones: a slim top bar carries the brand, since the sidebar is hidden. */}
-      <header className="sticky top-0 z-20 flex items-center border-b border-hairline bg-onyx/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-hairline bg-onyx/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
         <Link href="/discover" aria-label="Hairpin, Discover" className={`flex h-14 items-center rounded-card ${focusRing}`}>
           <Logo />
         </Link>
+        <BugButton bar className="-mr-1.5" />
       </header>
 
       <nav
@@ -130,6 +132,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
         <LegacyDataPrompt />
+        {/* Desktop has no top bar. This scrolls away with the page, so it never sits over a page's own controls. */}
+        <div className="relative z-10 hidden lg:block">
+          <BugButton className="absolute top-3 right-3" />
+        </div>
         {children}
       </main>
       <RenderStatus />

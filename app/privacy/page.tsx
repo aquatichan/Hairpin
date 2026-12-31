@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy">
+    <LegalPage title="Privacy Policy" updated="December 31, 2026">
       <p>
         Hairpin helps you discover hairstyles and preview them on your own photo with AI. This policy explains what we collect, where it goes and the choices you have. We
         have tried to keep it plain and specific to how Hairpin actually works.
@@ -89,6 +89,13 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>Bug reports</h2>
+      <p>
+        If you send a report with the bug button, your browser sends it straight to publik, where we read it. It contains what you type, any screenshots and email address
+        you choose to add, and the details listed on the report page under &ldquo;Also sent&rdquo;: the Hairpin version, your device and browser, the window size, the names
+        of the Hairpin pages you had open, and recent error messages. Nothing is sent until you press Send Report. A screenshot can show your photo, so check it first.
+      </p>
+
       <h2>How we use your information</h2>
       <ul>
         <li>To sign you in and keep your account secure.</li>
@@ -107,7 +114,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>publik</strong>, the AI service that handles accounts, usage allowances and routes image requests to AI models. Photos you submit for a try-on pass
-          through it to the model that edits them.
+          through it to the model that edits them. It also receives the bug reports you send.
         </li>
         <li>
           <strong>Upstash</strong>, which stores the link between your Google account and your AI allowance, your saved looks and boards, short-lived counters that

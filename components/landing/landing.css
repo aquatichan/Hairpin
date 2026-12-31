@@ -349,6 +349,10 @@
   transform: scaleX(1);
 }
 
+.hp-nav__bug {
+  margin-left: -28px;
+}
+
 .hp-nav__toggle {
   width: 44px;
   height: 44px;
@@ -1976,7 +1980,12 @@ div.hp-card {
     display: none;
   }
 
+  .hp-nav__bug {
+    margin-left: auto;
+  }
+
   .hp-nav__toggle {
+    margin-left: -36px;
     display: inline-grid;
   }
 
@@ -2168,11 +2177,16 @@ div.hp-card {
   margin: 0 auto;
   padding: 28px var(--hp-gutter);
 }
-.hp-legal-nav a:last-child {
+.hp-legal-nav__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hp-legal-nav__end a:first-child {
   font-size: 13px;
   color: var(--hp-muted);
 }
-.hp-legal-nav a:last-child:hover {
+.hp-legal-nav__end a:first-child:hover {
   color: var(--hp-ivory);
 }
 .hp-legal {

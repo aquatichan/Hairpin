@@ -57,6 +57,10 @@ export const ChevronRightIcon = () => (
 export const HideIcon = () => (
   <svg {...base}><path d="M3 3l18 18" /><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.3-2.3 3.5M6.6 6.6C4.6 8 3.2 10 2.5 12c1 2.5 4.5 7 9.5 7 1.8 0 3.4-.6 4.8-1.4" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
 );
+/** 20px: it sits in the small round bug button. */
+export const BugIcon = () => (
+  <svg {...base} width={20} height={20}><rect x="8" y="7" width="8" height="13" rx="4" /><path d="M9.5 7a2.5 2.5 0 0 1 5 0M9 4 7.5 2.5M15 4l1.5-1.5M12 11v9M8 11 4 9M8 14H3.5M8 17l-3.5 2.5M16 11l4-2M16 14h4.5M16 17l3.5 2.5" /></svg>
+);
 export const PlusIcon = () => (
   <svg {...base}><path d="M12 5v14M5 12h14" /></svg>
 );

@@ -5,6 +5,7 @@ import { setChoice, useAiChoice } from "@/lib/ai-choice";
 import { authHeader } from "@/lib/api-client";
 import { VENDORS, VENDOR_INFO, looksLikeKey, type Vendor } from "@/lib/ai-vendors";
 import { useFreeStatus } from "@/lib/free-status";
+import { BugButton } from "./bug-button";
 import { Button, buttonClass } from "./ui/button";
 import { Logo } from "./ui/logo";
 import { Notice } from "./ui/notice";
@@ -88,8 +89,9 @@ function session(action: "get" | "set" | "clear") {
 function Screen({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-1 flex-col bg-onyx">
-      <header className="p-6 lg:px-12 lg:pt-12">
+      <header className="flex items-center justify-between p-6 lg:px-12 lg:pt-12">
         <Logo />
+        <BugButton />
       </header>
       <div className="mx-auto flex w-full max-w-md flex-1 animate-fade flex-col justify-center gap-6 px-4 pb-24">
         <h1 className="font-serif text-headline">{title}</h1>
